@@ -65,6 +65,7 @@ export const getAiHealthAnalysis = async ({
     ],
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     generationConfig: {
+      maxOutputTokens: 2048,
       responseMimeType: 'application/json',
       responseSchema: {
         type: 'OBJECT',
@@ -79,13 +80,14 @@ export const getAiHealthAnalysis = async ({
     },
   };
 
+  const timeoutSignal = AbortSignal.timeout(30000);
   const response = await fetch(`${MODEL_URL}?key=${apiKey}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(payload),
-    signal,
+    signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
   });
 
   if (!response.ok) {
